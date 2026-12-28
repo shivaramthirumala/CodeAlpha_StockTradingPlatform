@@ -8,7 +8,6 @@ public class Main {
         Scanner sc = new Scanner(System.in);
 
         User user = new User("Shiva", 100000);
-
         TradingPlatform platform = new TradingPlatform(user);
 
         int choice;
@@ -21,7 +20,8 @@ public class Main {
             System.out.println("3. Sell Stocks");
             System.out.println("4. View Portfolio");
             System.out.println("5. View Balance");
-            System.out.println("6. Exit");
+            System.out.println("6. Transaction History");
+            System.out.println("7. Exit");
 
             System.out.print("Enter your choice: ");
             choice = sc.nextInt();
@@ -62,6 +62,10 @@ public class Main {
                     break;
 
                 case 6:
+                    platform.viewTransactionHistory();
+                    break;
+
+                case 7:
                     System.out.println("Thank you for using Stock Trading Platform!");
                     break;
 
@@ -69,7 +73,7 @@ public class Main {
                     System.out.println("Invalid choice!");
             }
 
-        } while (choice != 6);
+        } while (choice != 7);
 
         sc.close();
     }
