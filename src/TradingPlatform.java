@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 
 public class TradingPlatform {
@@ -19,6 +20,8 @@ public class TradingPlatform {
 
     public void displayStocks() {
 
+        System.out.println("\nAvailable Stocks:");
+
         for (Stock s : stocks) {
             s.displayStock();
             System.out.println("----------------");
@@ -26,6 +29,11 @@ public class TradingPlatform {
     }
 
     public void buyStock(String name, int quantity) {
+
+        if (quantity <= 0) {
+            System.out.println("Invalid quantity!");
+            return;
+        }
 
         for (Stock s : stocks) {
 
@@ -38,7 +46,9 @@ public class TradingPlatform {
                     user.balance -= cost;
                     s.quantity -= quantity;
 
-                    portfolio.add(new Stock(s.name, s.price, quantity));
+                    portfolio.add(
+                        new Stock(s.name, s.price, quantity)
+                    );
 
                     System.out.println("Stock purchased successfully!");
                 } else {
@@ -52,15 +62,60 @@ public class TradingPlatform {
         System.out.println("Stock not found!");
     }
 
+    public void sellStock(String name, int quantity) {
+
+        if (quantity <= 0) {
+            System.out.println("Invalid quantity!");
+            return;
+        }
+
+        int total = 0;
+
+        for (Stock s : portfolio) {
+            if (s.name.equalsIgnoreCase(name)) {
+                total += s.quantity;
+            }
+        }
+
+        if (total < quantity) {
+            System.out.println("Not enough stocks to sell!");
+            return;
+        }
+
+        for (Stock s : portfolio) {
+
+            if (s.name.equalsIgnoreCase(name)) {
+
+                int sold = Math.min(quantity, s.quantity);
+
+                user.balance += sold * s.price;
+                s.quantity -= sold;
+                quantity -= sold;
+
+                if (quantity == 0) {
+                    break;
+                }
+            }
+        }
+
+        portfolio.removeIf(s -> s.quantity == 0);
+
+        System.out.println("Stock sold successfully!");
+    }
+
     public void viewPortfolio() {
 
-        System.out.println("Your Portfolio:");
+        System.out.println("\nYour Portfolio:");
+
+        if (portfolio.isEmpty()) {
+            System.out.println("No stocks purchased yet.");
+        }
 
         for (Stock s : portfolio) {
             s.displayStock();
             System.out.println("----------------");
         }
 
-        System.out.println("Balance: ₹" + user.balance);
+        System.out.println("Available Balance: Rs." + user.balance);
     }
 }
