@@ -5,6 +5,7 @@ public class TradingPlatform {
 
     ArrayList<Stock> stocks = new ArrayList<>();
     ArrayList<Stock> portfolio = new ArrayList<>();
+    ArrayList<Transaction> transactions = new ArrayList<>();
 
     User user;
 
@@ -46,8 +47,10 @@ public class TradingPlatform {
                     user.balance -= cost;
                     s.quantity -= quantity;
 
-                    portfolio.add(
-                        new Stock(s.name, s.price, quantity)
+                    portfolio.add(new Stock(s.name, s.price, quantity));
+
+                    transactions.add(
+                        new Transaction(s.name, "BUY", quantity, s.price)
                     );
 
                     System.out.println("Stock purchased successfully!");
@@ -89,6 +92,11 @@ public class TradingPlatform {
                 int sold = Math.min(quantity, s.quantity);
 
                 user.balance += sold * s.price;
+
+                transactions.add(
+                    new Transaction(s.name, "SELL", sold, s.price)
+                );
+
                 s.quantity -= sold;
                 quantity -= sold;
 
@@ -117,5 +125,19 @@ public class TradingPlatform {
         }
 
         System.out.println("Available Balance: Rs." + user.balance);
+    }
+
+    public void viewTransactionHistory() {
+
+        System.out.println("\n===== TRANSACTION HISTORY =====");
+
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions yet.");
+            return;
+        }
+
+        for (Transaction t : transactions) {
+            t.displayTransaction();
+        }
     }
 }
