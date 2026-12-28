@@ -1,5 +1,6 @@
 
 import java.util.ArrayList;
+import java.io.*;
 
 public class TradingPlatform {
 
@@ -17,6 +18,8 @@ public class TradingPlatform {
         stocks.add(new Stock("Infosys", 1800, 100));
         stocks.add(new Stock("Reliance", 2500, 100));
         stocks.add(new Stock("Wipro", 500, 100));
+
+        loadData();
     }
 
     public void displayStocks() {
@@ -47,13 +50,13 @@ public class TradingPlatform {
                     user.balance -= cost;
                     s.quantity -= quantity;
 
-                    portfolio.add(
-                        new Stock(s.name, s.price, quantity)
-                    );
+                    portfolio.add(new Stock(s.name, s.price, quantity));
 
                     transactions.add(
                         new Transaction(s.name, "BUY", quantity, s.price)
                     );
+
+                    saveData();
 
                     System.out.println("Stock purchased successfully!");
                 } else {
@@ -109,6 +112,8 @@ public class TradingPlatform {
         }
 
         portfolio.removeIf(s -> s.quantity == 0);
+
+        saveData();
 
         System.out.println("Stock sold successfully!");
     }
@@ -171,6 +176,76 @@ public class TradingPlatform {
             System.out.println("Loss: Rs." + Math.abs(result));
         } else {
             System.out.println("No Profit No Loss");
+        }
+    }
+
+    public void saveData() {
+
+        try {
+            PrintWriter pw = new PrintWriter("trading_data.txt");
+
+            pw.println(user.balance);
+
+            for (Stock s : portfolio) {
+                pw.println("STOCK," + s.name + "," + s.price + "," + s.quantity);
+            }
+
+            for (Transaction t : transactions) {
+                pw.println("TRANSACTION," + t.stockName + "," + t.type
+                        + "," + t.quantity + "," + t.price);
+            }
+
+            pw.close();
+
+        } catch (Exception e) {
+            System.out.println("Error saving data!");
+        }
+    }
+
+    public void loadData() {
+
+        File file = new File("trading_data.txt");
+
+        if (!file.exists()) {
+            return;
+        }
+
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(file));
+
+            String line = br.readLine();
+
+            if (line != null) {
+                user.balance = Double.parseDouble(line);
+            }
+
+            while ((line = br.readLine()) != null) {
+
+                String[] data = line.split(",");
+
+                if (data[0].equals("STOCK")) {
+
+                    portfolio.add(new Stock(
+                        data[1],
+                        Double.parseDouble(data[2]),
+                        Integer.parseInt(data[3])
+                    ));
+
+                } else if (data[0].equals("TRANSACTION")) {
+
+                    transactions.add(new Transaction(
+                        data[1],
+                        data[2],
+                        Integer.parseInt(data[3]),
+                        Double.parseDouble(data[4])
+                    ));
+                }
+            }
+
+            br.close();
+
+        } catch (Exception e) {
+            System.out.println("Error loading data!");
         }
     }
 }
