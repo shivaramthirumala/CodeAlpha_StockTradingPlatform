@@ -21,7 +21,8 @@ public class Main {
             System.out.println("4. View Portfolio");
             System.out.println("5. View Balance");
             System.out.println("6. Transaction History");
-            System.out.println("7. Exit");
+            System.out.println("7. Profit and Loss");
+            System.out.println("8. Exit");
 
             System.out.print("Enter your choice: ");
             choice = sc.nextInt();
@@ -66,6 +67,10 @@ public class Main {
                     break;
 
                 case 7:
+                    platform.calculateProfitLoss();
+                    break;
+
+                case 8:
                     System.out.println("Thank you for using Stock Trading Platform!");
                     break;
 
@@ -73,7 +78,7 @@ public class Main {
                     System.out.println("Invalid choice!");
             }
 
-        } while (choice != 7);
+        } while (choice != 8);
 
         sc.close();
     }
