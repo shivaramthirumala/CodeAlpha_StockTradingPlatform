@@ -47,7 +47,9 @@ public class TradingPlatform {
                     user.balance -= cost;
                     s.quantity -= quantity;
 
-                    portfolio.add(new Stock(s.name, s.price, quantity));
+                    portfolio.add(
+                        new Stock(s.name, s.price, quantity)
+                    );
 
                     transactions.add(
                         new Transaction(s.name, "BUY", quantity, s.price)
@@ -138,6 +140,37 @@ public class TradingPlatform {
 
         for (Transaction t : transactions) {
             t.displayTransaction();
+        }
+    }
+
+    public void calculateProfitLoss() {
+
+        double totalBuy = 0;
+        double totalSell = 0;
+
+        for (Transaction t : transactions) {
+
+            if (t.type.equals("BUY")) {
+                totalBuy += t.total;
+            }
+
+            if (t.type.equals("SELL")) {
+                totalSell += t.total;
+            }
+        }
+
+        double result = totalSell - totalBuy;
+
+        System.out.println("\n===== PROFIT AND LOSS =====");
+        System.out.println("Total Purchase Value: Rs." + totalBuy);
+        System.out.println("Total Selling Value: Rs." + totalSell);
+
+        if (result > 0) {
+            System.out.println("Profit: Rs." + result);
+        } else if (result < 0) {
+            System.out.println("Loss: Rs." + Math.abs(result));
+        } else {
+            System.out.println("No Profit No Loss");
         }
     }
 }
