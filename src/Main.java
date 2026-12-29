@@ -75,8 +75,18 @@ class TradingPlatform {
         loadData();
     }
 
+    Stock findStock(String name) {
+        for (Stock s : stocks) {
+            if (s.name.equalsIgnoreCase(name)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
     void displayStocks() {
         System.out.println("\n===== AVAILABLE STOCKS =====");
+
         for (Stock s : stocks) {
             s.displayStock();
             System.out.println("----------------");
@@ -89,24 +99,30 @@ class TradingPlatform {
             return;
         }
 
-        for (Stock s : stocks) {
-            if (s.name.equalsIgnoreCase(name)) {
-                double cost = s.price * quantity;
+        Stock s = findStock(name);
 
-                if (s.quantity >= quantity && user.balance >= cost) {
-                    user.balance -= cost;
-                    s.quantity -= quantity;
-                    portfolio.add(new Stock(s.name, s.price, quantity));
-                    transactions.add(new Transaction(s.name, "BUY", quantity, s.price));
-                    saveData();
-                    System.out.println("Stock purchased successfully!");
-                } else {
-                    System.out.println("Insufficient balance or stock quantity!");
-                }
-                return;
-            }
+        if (s == null) {
+            System.out.println("Stock not found!");
+            return;
         }
-        System.out.println("Stock not found!");
+
+        double cost = s.price * quantity;
+
+        if (s.quantity >= quantity && user.balance >= cost) {
+            user.balance -= cost;
+            s.quantity -= quantity;
+
+            portfolio.add(new Stock(s.name, s.price, quantity));
+
+            transactions.add(
+                new Transaction(s.name, "BUY", quantity, s.price)
+            );
+
+            saveData();
+            System.out.println("Stock purchased successfully!");
+        } else {
+            System.out.println("Insufficient balance or stock quantity!");
+        }
     }
 
     void sellStock(String name, int quantity) {
@@ -115,7 +131,15 @@ class TradingPlatform {
             return;
         }
 
+        Stock marketStock = findStock(name);
+
+        if (marketStock == null) {
+            System.out.println("Stock not found!");
+            return;
+        }
+
         int total = 0;
+
         for (Stock s : portfolio) {
             if (s.name.equalsIgnoreCase(name)) {
                 total += s.quantity;
@@ -127,21 +151,32 @@ class TradingPlatform {
             return;
         }
 
+        double sellingPrice = marketStock.price;
+        double amount = sellingPrice * quantity;
+
         int remaining = quantity;
 
         for (Stock s : portfolio) {
             if (s.name.equalsIgnoreCase(name) && remaining > 0) {
                 int sold = Math.min(remaining, s.quantity);
-                user.balance += sold * s.price;
-                transactions.add(new Transaction(s.name, "SELL", sold, s.price));
                 s.quantity -= sold;
                 remaining -= sold;
             }
         }
 
         portfolio.removeIf(s -> s.quantity == 0);
+
+        user.balance += amount;
+
+        transactions.add(
+            new Transaction(name, "SELL", quantity, sellingPrice)
+        );
+
         saveData();
+
         System.out.println("Stock sold successfully!");
+        System.out.println("Selling Price: Rs." + sellingPrice);
+        System.out.println("Amount Received: Rs." + amount);
     }
 
     void viewPortfolio() {
@@ -198,7 +233,7 @@ class TradingPlatform {
             System.out.println("No Profit No Loss");
         }
 
-        System.out.println("Note: Simple cash-flow comparison only.");
+        System.out.println("Note: This is a simple cash-flow comparison.");
     }
 
     void updateStockPrice(String name, double newPrice) {
@@ -207,16 +242,17 @@ class TradingPlatform {
             return;
         }
 
-        for (Stock s : stocks) {
-            if (s.name.equalsIgnoreCase(name)) {
-                s.price = newPrice;
-                saveData();
-                System.out.println("Stock price updated successfully!");
-                return;
-            }
+        Stock s = findStock(name);
+
+        if (s == null) {
+            System.out.println("Stock not found!");
+            return;
         }
 
-        System.out.println("Stock not found!");
+        s.price = newPrice;
+        saveData();
+
+        System.out.println("Stock price updated successfully!");
     }
 
     void saveData() {
@@ -261,11 +297,11 @@ class TradingPlatform {
                 if (data[0].equals("BALANCE")) {
                     user.balance = Double.parseDouble(data[1]);
                 } else if (data[0].equals("MARKET")) {
-                    for (Stock s : stocks) {
-                        if (s.name.equalsIgnoreCase(data[1])) {
-                            s.price = Double.parseDouble(data[2]);
-                            s.quantity = Integer.parseInt(data[3]);
-                        }
+                    Stock s = findStock(data[1]);
+
+                    if (s != null) {
+                        s.price = Double.parseDouble(data[2]);
+                        s.quantity = Integer.parseInt(data[3]);
                     }
                 } else if (data[0].equals("PORTFOLIO")) {
                     portfolio.add(new Stock(data[1],
